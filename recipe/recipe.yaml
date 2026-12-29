@@ -13,7 +13,7 @@ source:
   sha256: bbf179f2611c904014431740b559e8055276c12fcf978a7e31c271663548337f
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -21,11 +21,19 @@ requirements:
     - ${{ stdlib("c") }}
     - ${{ compiler('rust') }}
     - cargo-bundle-licenses
+    # pandoc has no linux-ppc64le build
+    - if: unix and not ppc64le
+      then: pandoc
 
 tests:
   - script:
       - eza --help
       - eza --icons --long --git --header
+      - if: unix and not ppc64le
+        then:
+          - test -f $PREFIX/share/man/man1/eza.1
+          - test -f $PREFIX/share/man/man5/eza_colors.5
+          - test -f $PREFIX/share/man/man5/eza_colors-explanation.5
 
 about:
   summary: A modern, maintained replacement for ls.

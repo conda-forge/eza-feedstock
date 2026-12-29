@@ -25,3 +25,13 @@ mkdir -p \
 cp completions/bash/eza ${PREFIX}/etc/bash_completion.d/
 cp completions/zsh/_eza ${PREFIX}/share/zsh/site-functions/
 cp completions/fish/eza.fish ${PREFIX}/share/fish/vendor_completions.d/
+
+# Install man pages
+if [[ "${target_platform}" != "linux-ppc64le" ]]; then
+    mkdir -p ${PREFIX}/share/man/man1 ${PREFIX}/share/man/man5
+    for page in eza.1 eza_colors.5 eza_colors-explanation.5; do
+        sed "s/\$version/v${PKG_VERSION}/g" "man/${page}.md" \
+            | pandoc --standalone -f markdown -t man \
+            > "${PREFIX}/share/man/man${page##*.}/${page}"
+    done
+fi
